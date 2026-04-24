@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>JavaFlow POS - Coffee Shop System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f3eee6;
+            padding: 20px;
+        }
+
+        /* main container */
+        .pos-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+
+        /* left panel */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* menu cards */
+        .menu-section, .stock-section {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 18px;
+            margin-top: 16px;
+        }
+
+        .menu-card {
+            background: #fff9f0;
+            border-radius: 20px;
+            border: 1px solid #f0e2cc;
+            padding: 16px;
+            transition: 0.2s;
+        }
+
+        .menu-card h3 {
+            font-size: 1.25rem;
+            color: #3e2a21;
+            margin-bottom: 6px;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #b85c1a;
+            font-size: 1.2rem;
+            margin: 8px 0;
+        }
+
+        .qty-control {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .qty-control input {
+            width: 65px;
+            padding: 8px;
+            border-radius: 40px;
+            border: 1px solid #d9c7a8;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        button {
+            background: #6f4e2e;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.85rem;
+        }
+
+        button:hover {
+            background: #5a3e24;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #c09a6b;
+        }
+
+        .btn-secondary:hover {
+            background: #a87b4b;
+        }
+
+        .btn-danger {
+            background: #b13e3e;
+        }
+
+        .btn-danger:hover {
+            background: #8f2f2f;
+        }
+
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #faf6ef;
+            padding: 12px 16px;
+            border-radius: 60px;
+            margin-bottom: 12px;
+        }
+
+        .stock-name {
+            font-weight: 600;
+            min-width: 110px;
+        }
+
+        .stock-value {
+            font-family: monospace;
+            font-weight: bold;
+            background: #e9dfd0;
+            padding: 4px 12px;
+            border-radius: 40px;
+        }
+
+        .right-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .cart-items {
+            max-height: 360px;
+            overflow-y: auto;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            padding: 8px 0;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #f0e2cc;
+        }
+
+        .cart-item-info {
+            flex: 2;
+        }
+
+        .cart-item-price {
+            font-weight: bold;
+            width: 80px;
+            text-align: right;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 12px 0;
+            border-top: 2px solid #e1cfb5;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 60px;
+            border: 1px solid #e2d4c0;
+            background: #fefcf8;
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            border-radius: 20px;
+            resize: vertical;
+        }
+
+        .delivery-options {
+            background: #faf3e8;
+            padding: 12px;
+            border-radius: 20px;
+        }
+
+        .flex-check {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .flex-check input {
+            width: 24px;
+            height: 24px;
+            accent-color: #6f4e2e;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-print {
+            background: #2c5f8a;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: #4b2f1b;
+            border-left: 6px solid #b85c1a;
+            padding-left: 14px;
+            margin-bottom: 12px;
+        }
+
+        h3 {
+            color: #4b2f1b;
+        }
+
+        .note {
+            font-size: 0.75rem;
+            color: #917b5c;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 880px) {
+            .pos-container { grid-template-columns: 1fr; }
+            .right-panel { position: static; }
+        }
+
+        .btn-small {
+            padding: 4px 12px;
+            font-size: 0.7rem;
+        }
+
+        .restock-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+<div class="pos-container">
+    <!-- LEFT PANEL: MENU & STOK -->
+    <div class="left-panel">
+        <!-- MENU -->
+        <div class="menu-section">
+            <h2>☕ Signature Coffee</h2>
+            <div class="menu-grid" id="menuGrid"></div>
+        </div>
+
+        <!-- MANAJEMEN STOK (BAHAN BAKU) -->
+        <div class="stock-section">
+            <h2>📦 Manajemen Stok Bahan</h2>
+            <div id="stockList"></div>
+            <div class="note">Stok akan berkurang saat pesanan diproses (sesuai resep)</div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL: KERANJANG, PELANGGAN, DELIVERY, NOTA -->
+    <div class="right-panel">
+        <h2>🛒 Pesanan Aktif</h2>
+        <div class="cart-items" id="cartList">
+            <div style="text-align:center; color:#ab8e6e;">Keranjang kosong</div>
+        </div>
+        <div class="total-row" id="cartTotalDisplay">
+            <span>Total:</span>
+            <span>Rp 0</span>
+        </div>
+
+        <!-- Informasi Pelanggan & Delivery -->
+        <div>
+            <label>📞 Nomor Telepon Pelanggan</label>
+            <input type="tel" id="customerPhone" placeholder="08xx-xxxx-xxxx" value="">
+        </div>
+
+        <div class="delivery-options">
+            <div class="flex-check">
+                <input type="checkbox" id="deliveryCheckbox">
+                <label style="font-weight:600;">🚚 Delivery (antar alamat) + Rp 5.000</label>
+            </div>
+            <div id="addressField" style="display: none;">
+                <textarea id="deliveryAddress" rows="2" placeholder="Alamat lengkap penerima..."></textarea>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="processOrderBtn" class="btn-secondary" style="flex:2;">✅ Proses & Bayar</button>
+            <button id="clearCartBtn" class="btn-danger" style="flex:1;">🗑 Kosongkan</button>
+        </div>
+        <button id="printLastBillBtn" class="btn-print" style="width:100%; margin-top:6px;">🖨️ Cetak Nota (Bluetooth / Printer)</button>
+        <div class="note">✨ Cetak nota: pilih printer Bluetooth di dialog print sistem | Pastikan data pesanan sudah diproses.</div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATA MENU DAN RESEP (gram/ml/cup) ----------
+    const menuItems = [
+        { id: 1, name: "Espresso", price: 18000, recipe: { coffee: 15, milk: 0, sugar: 0, cups: 1 } },
+        { id: 2, name: "Americano", price: 20000, recipe: { coffee: 15, milk: 0, sugar: 0, cups: 1 } },
+        { id: 3, name: "Latte", price: 25000, recipe: { coffee: 15, milk: 200, sugar: 5, cups: 1 } },
+        { id: 4, name: "Cappuccino", price: 25000, recipe: { coffee: 15, milk: 150, sugar: 5, cups: 1 } },
+        { id: 5, name: "Mocha", price: 28000, recipe: { coffee: 15, milk: 180, sugar: 10, cups: 1 } }
+    ];
+
+    // Stok awal bahan (coffee(g), milk(ml), sugar(g), cups)
+    let stock = {
+        coffee: 500,   // gram
+        milk: 2000,    // ml
+        sugar: 300,    // gram
+        cups: 45
+    };
+
+    // Keranjang: array { id, name, price, quantity, recipeObj }
+    let cart = [];
+
+    // Data transaksi terakhir untuk dicetak (setelah proses sukses)
+    let lastTransaction = null;
+
+    // Helper: format rupiah
+    function formatRupiah(amount) {
+        return "Rp " + amount.toLocaleString("id-ID");
+    }
+
+    // Render daftar menu (dengan input jumlah)
+    function renderMenu() {
+        const container = document.getElementById("menuGrid");
+        if (!container) return;
+        container.innerHTML = "";
+        menuItems.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "menu-card";
+            card.innerHTML = `
+                <h3>${item.name}</h3>
+                <div class="price">${formatRupiah(item.price)}</div>
+                <div class="qty-control">
+                    <input type="number" id="qty-${item.id}" min="1" max="20" value="1">
+                    <button class="add-to-cart" data-id="${item.id}">+ Tambah</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        // event listeners untuk tombol tambah
+        document.querySelectorAll(".add-to-cart").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const id = parseInt(btn.dataset.id);
+                const menu = menuItems.find(m => m.id === id);
+                const qtyInput = document.getElementById(`qty-${id}`);
+                let qty = parseInt(qtyInput.value);
+                if (isNaN(qty) || qty < 1) qty = 1;
+                addToCart(menu, qty);
+            });
+        });
+    }
+
+    // Tambah ke keranjang (tanpa cek stok dulu, cek saat proses)
+    function addToCart(menu, quantity) {
+        const existingIndex = cart.findIndex(item => item.id === menu.id);
+        if (existingIndex !== -1) {
+            cart[existingIndex].quantity += quantity;
+        } else {
+            cart.push({
+                id: menu.id,
+                name: menu.name,
+                price: menu.price,
+                quantity: quantity,
+                recipe: { ...menu.recipe } // simpan resep untuk perhitungan stok
+            });
+        }
+        renderCart();
+    }
+
+    // Render keranjang & total
+    function renderCart() {
+        const cartContainer = document.getElementById("cartList");
+        if (!cartContainer) return;
+        if (cart.length === 0) {
+            cartContainer.innerHTML = "<div style='text-align:center; color:#ab8e6e;'>Keranjang kosong</div>";
+            document.getElementById("cartTotalDisplay").innerHTML = `<span>Total:</span><span>Rp 0</span>`;
+            return;
+        }
+
+        let cartHtml = "";
+        let subtotal = 0;
+        cart.forEach((item, idx) => {
+            const itemTotal = item.price * item.quantity;
+            subtotal += itemTotal;
+            cartHtml += `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <strong>${item.name}</strong> x ${item.quantity}
+                    </div>
+                    <div class="cart-item-price">${formatRupiah(itemTotal)}</div>
+                    <button class="btn-small btn-danger remove-item" data-index="${idx}" style="margin-left:8px;">✖</button>
+                </div>
+            `;
+        });
+
+        // cek tambahan ongkir jika delivery dicentang
+        const isDelivery = document.getElementById("deliveryCheckbox")?.checked || false;
+        const deliveryFee = isDelivery ? 5000 : 0;
+        const totalAll = subtotal + deliveryFee;
+
+        cartContainer.innerHTML = cartHtml;
+        document.getElementById("cartTotalDisplay").innerHTML = `
+            <span>Subtotal :</span><span>${formatRupiah(subtotal)}</span>
+            ${isDelivery ? `<div style="display:flex; justify-content:space-between; width:100%; margin-top:6px;"><span>🚚 Ongkir :</span><span>${formatRupiah(deliveryFee)}</span></div>` : ''}
+            <div style="display:flex; justify-content:space-between; width:100%; margin-top:10px; font-size:1.2rem;"><span>Total :</span><span>${formatRupiah(totalAll)}</span></div>
+        `;
+
+        // event hapus item
+        document.querySelectorAll(".remove-item").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const idx = parseInt(btn.dataset.index);
+                cart.splice(idx, 1);
+                renderCart();
+            });
+        });
+    }
+
+    // Update total saat delivery checkbox berubah (refresh tampilan keranjang)
+    function refreshCartTotalOnly() {
+        renderCart(); // re-render utk update ongkir
+    }
+
+    // Cek kecukupan stok berdasarkan isi keranjang
+    function checkStockAvailability() {
+        let required = { coffee: 0, milk: 0, sugar: 0, cups: 0 };
+        for (let item of cart) {
+            const recipe = menuItems.find(m => m.id === item.id).recipe;
+            required.coffee += recipe.coffee * item.quantity;
+            required.milk += recipe.milk * item.quantity;
+            required.sugar += recipe.sugar * item.quantity;
+            required.cups += recipe.cups * item.quantity;
+        }
+        const errors = [];
+        if (stock.coffee < required.coffee) errors.push(`Biji kopi kurang (butuh ${required.coffee}g, tersisa ${stock.coffee}g)`);
+        if (stock.milk < required.milk) errors.push(`Susu kurang (butuh ${required.milk}ml, tersisa ${stock.milk}ml)`);
+        if (stock.sugar < required.sugar) errors.push(`Gula kurang (butuh ${required.sugar}g, tersisa ${stock.sugar}g)`);
+        if (stock.cups < required.cups) errors.push(`Cup kurang (butuh ${required.cups}, tersisa ${stock.cups})`);
+        return { enough: errors.length === 0, errors, required };
+    }
+
+    // Kurangi stok berdasarkan keranjang
+    function consumeStock(required) {
+        stock.coffee -= required.coffee;
+        stock.milk -= required.milk;
+        stock.sugar -= required.sugar;
+        stock.cups -= required.cups;
+        renderStock();  // update UI stok
+    }
+
+    // Proses pesanan (bayar & kurangi stok, buat nota)
+    function processOrder() {
+        if (cart.length === 0) {
+            alert("❌ Keranjang masih kosong! Tambahkan pesanan terlebih dahulu.");
+            return false;
+        }
+
+        const phone = document.getElementById("customerPhone").value.trim();
+        if (phone === "") {
+            alert("⚠️ Mohon masukkan nomor telepon pelanggan untuk keperluan nota.");
+            return false;
+        }
+
+        const isDelivery = document.getElementById("deliveryCheckbox").checked;
+        let address = "";
+        if (isDelivery) {
+            address = document.getElementById("deliveryAddress").value.trim();
+            if (address === "") {
+                alert("🚚 Centang delivery, tetapi alamat kosong. Isi alamat penerima.");
+                return false;
+            }
+        }
+
+        // cek stok cukup ?
+        const stockCheck = checkStockAvailability();
+        if (!stockCheck.enough) {
+            alert(`❌ Stok tidak mencukupi:\n${stockCheck.errors.join("\n")}\n\nSilakan kurangi pesanan atau tambah stok bahan.`);
+            return false;
+        }
+
+        // hitung total
+        let subtotal = 0;
+        for (let item of cart) {
+            subtotal += item.price * item.quantity;
+        }
+        const deliveryFee = isDelivery ? 5000 : 0;
+        const grandTotal = subtotal + deliveryFee;
+
+        // konsumsi stok
+        consumeStock(stockCheck.required);
+
+        // Buat objek transaksi
+        const transaction = {
+            id: Date.now(),
+            date: new Date(),
+            items: JSON.parse(JSON.stringify(cart)),
+            subtotal: subtotal,
+            deliveryFee: deliveryFee,
+            total: grandTotal,
+            phone: phone,
+            isDelivery: isDelivery,
+            deliveryAddress: isDelivery ? address : null,
+        };
+
+        // simpan nota terakhir
+        lastTransaction = transaction;
+
+        // kosongkan keranjang setelah transaksi sukses
+        cart = [];
+        renderCart();
+
+        // reset checkbox delivery? biarkan tetap, tp jangan reset field telepon/alamat biar gak ganggu
+        // optional reset alamat setelah sukses? biarkan user isi lagi.
+        // refresh stok & sukses
+        renderStock();
+        alert(`✅ Pesanan berhasil diproses!\nTotal: ${formatRupiah(grandTotal)}\nNota siap dicetak.`);
+        return true;
+    }
+
+    // Cetak nota Bluetooth (melalui print dialog, user pilih printer bluetooth)
+    function printLastReceipt() {
+        if (!lastTransaction) {
+            alert("Belum ada transaksi yang selesai. Silakan proses pesanan terlebih dahulu.");
+            return;
+        }
+
+        const trans = lastTransaction;
+        const itemsList = trans.items.map(it => `${it.name} x ${it.quantity}     ${formatRupiah(it.price * it.quantity)}`).join("<br>");
+        const deliveryInfo = trans.isDelivery ? `<strong>🚚 Delivery ke:</strong> ${trans.deliveryAddress}<br>` : "<strong>🏠 Dine In / Take Away</strong><br>";
+        const dateStr = new Date(trans.date).toLocaleString("id-ID");
+
+        const receiptHTML = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Nota Coffee POS</title>
+                <style>
+                    body {
+                        font-family: 'Courier New', monospace;
+                        width: 280px;
+                        margin: 0 auto;
+                        padding: 20px 10px;
+                        background: white;
+                        font-size: 13px;
+                    }
+                    .header {
+                        text-align: center;
+                        border-bottom: 1px dashed #333;
+                        margin-bottom: 12px;
+                    }
+                    .shop-name {
+                        font-size: 18px;
+                        font-weight: bold;
+                    }
+                    .items {
+                        width: 100%;
+                        margin: 12px 0;
+                    }
+                    .item-line {
+                        display: flex;
+                        justify-content: space-between;
+                    }
+                    .total-line {
+                        border-top: 1px dotted #333;
+                        margin-top: 8px;
+                        padding-top: 6px;
+                        font-weight: bold;
+                    }
+                    .footer {
+                        text-align: center;
+                        margin-top: 20px;
+                        font-size: 10px;
+                        border-top: 1px dashed #aaa;
+                        padding-top: 8px;
+                    }
+                    .thankyou {
+                        font-weight: bold;
+                        margin-top: 10px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <div class="shop-name">☕ JavaFlow Coffee</div>
+                    <div>Jl. Merdeka No. 88, Kota</div>
+                    <div>Telp: 0821-2345-6789</div>
+                    <div>${dateStr}</div>
+                    <div>----------------------------</div>
+                </div>
+                <div><strong>Pelanggan:</strong> ${trans.phone}</div>
+                <div>${deliveryInfo}</div>
+                <div>----------------------------</div>
+                <div class="items">
+                    ${itemsList}
+                </div>
+                <div>----------------------------</div>
+                <div class="item-line"><span>Subtotal</span><span>${formatRupiah(trans.subtotal)}</span></div>
+                ${trans.deliveryFee > 0 ? `<div class="item-line"><span>Biaya Delivery</span><span>${formatRupiah(trans.deliveryFee)}</span></div>` : ''}
+                <div class="total-line item-line"><span>TOTAL</span><span>${formatRupiah(trans.total)}</span></div>
+                <div class="footer">
+                    Terima kasih!<br>
+                    Nikmati kopi Anda 😊<br>
+                    ----- Nota Digital -----
+                </div>
+            </body>
+            </html>
+        `;
+
+        // Buka jendela baru untuk print (pilih printer bluetooth via sistem)
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            alert("Popup diblokir! Izinkan popup untuk mencetak nota.");
+            return;
+        }
+        printWindow.document.write(receiptHTML);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        // Optional: tutup otomatis setelah print? user bisa close sendiri
+    }
+
+    // Render manajemen stok + tombol restock
+    function renderStock() {
+        const stockDiv = document.getElementById("stockList");
+        if (!stockDiv) return;
+        stockDiv.innerHTML = `
+            <div class="stock-item">
+                <span class="stock-name">☕ Kopi (gram)</span>
+                <span class="stock-value">${stock.coffee} g</span>
+                <div class="restock-group">
+                    <button class="btn-small restock-btn" data-item="coffee" data-add="50">+50g</button>
+                    <button class="btn-small restock-btn" data-item="coffee" data-add="100">+100g</button>
+                </div>
+            </div>
+            <div class="stock-item">
+                <span class="stock-name">🥛 Susu (ml)</span>
+                <span class="stock-value">${stock.milk} ml</span>
+                <div class="restock-group">
+                    <button class="btn-small restock-btn" data-item="milk" data-add="200">+200ml</button>
+                    <button class="btn-small restock-btn" data-item="milk" data-add="500">+500ml</button>
+                </div>
+            </div>
+            <div class="stock-item">
+                <span class="stock-name">🍬 Gula (gram)</span>
+                <span class="stock-value">${stock.sugar} g</span>
+                <div class="restock-group">
+                    <button class="btn-small restock-btn" data-item="sugar" data-add="50">+50g</button>
+                    <button class="btn-small restock-btn" data-item="sugar" data-add="100">+100g</button>
+                </div>
+            </div>
+            <div class="stock-item">
+                <span class="stock-name">🥤 Gelas/Cup</span>
+                <span class="stock-value">${stock.cups} pcs</span>
+                <div class="restock-group">
+                    <button class="btn-small restock-btn" data-item="cups" data-add="10">+10 pcs</button>
+                    <button class="btn-small restock-btn" data-item="cups" data-add="25">+25 pcs</button>
+                </div>
+            </div>
+        `;
+
+        // Event listeners restock
+        document.querySelectorAll(".restock-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const item = btn.dataset.item;
+                const addVal = parseInt(btn.dataset.add);
+                if (stock.hasOwnProperty(item)) {
+                    stock[item] += addVal;
+                    renderStock();
+                }
+            });
+        });
+    }
+
+    // Clear Cart handler
+    function clearCart() {
+        if (cart.length === 0) return;
+        if (confirm("Hapus semua pesanan di keranjang?")) {
+            cart = [];
+            renderCart();
+        }
+    }
+
+    // Tampilkan/sembunyikan field alamat saat delivery checkbox berubah
+    function toggleAddressField() {
+        const isChecked = document.getElementById("deliveryCheckbox").checked;
+        const addressDiv = document.getElementById("addressField");
+        if (addressDiv) {
+            addressDiv.style.display = isChecked ? "block" : "none";
+        }
+        refreshCartTotalOnly();  // update ongkir di total display
+    }
+
+    // Event listener untuk delivery checkbox & field
+    function bindEvents() {
+        const deliveryCheck = document.getElementById("deliveryCheckbox");
+        if (deliveryCheck) {
+            deliveryCheck.addEventListener("change", toggleAddressField);
+        }
+        const processBtn = document.getElementById("processOrderBtn");
+        if (processBtn) processBtn.addEventListener("click", processOrder);
+        const clearBtn = document.getElementById("clearCartBtn");
+        if (clearBtn) clearBtn.addEventListener("click", clearCart);
+        const printBtn = document.getElementById("printLastBillBtn");
+        if (printBtn) printBtn.addEventListener("click", printLastReceipt);
+
+        // Telepon dan alamat tidak perlu event khusus, tetapi refresh total saat delivery
+        // initial hide address jika tidak dicentang
+        if (deliveryCheck && !deliveryCheck.checked) {
+            document.getElementById("addressField").style.display = "none";
+        }
+    }
+
+    // inisialisasi awal
+    function init() {
+        renderMenu();
+        renderStock();
+        renderCart();
+        bindEvents();
+        // juga event untuk input telepon optional
+    }
+
+    init();
+</script>
+</body>
+</html>
